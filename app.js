@@ -80,7 +80,7 @@ async function effect(op, mask, { strength = 60, color = "#23428f" } = {}, prog)
 }
 async function runFx(op) {
   if (st.busy) return; if (!info()) return toast(t("needSel"));
-  await work(op === "heal" ? t("healing") : "…", async (p) => { const out = await effect(op, st.mask, { strength: +$("#fxStr").value, color: $("#fxCol").value }, p); commit(); st.img = out; st.svg = null; if (op !== "recolor") st.mask = new Uint8Array(st.w * st.h); else st.mask.fill(0); });
+  await work(op === "heal" ? t("healing") : "…", async (p) => { const out = await effect(op, st.mask, { strength: op === "recolor" ? 100 : +$("#fxStr").value, color: $("#fxCol").value }, p); commit(); st.img = out; st.svg = null; if (op !== "recolor") st.mask = new Uint8Array(st.w * st.h); else st.mask.fill(0); });
 }
 const removeBg = () => work(t("cutting"), async () => { const m = ENG.subjectMask(st.img, st.w, st.h, { tol: +$("#cutTol").value, holes: $("#cutHoles").checked }), out = ENG.cutout(st.img, st.w, st.h, m, { feather: +$("#cutFe").value }); commit(); st.img = out; st.svg = null; });
 const vectorize = () => work(t("tracing"), async () => {
