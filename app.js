@@ -234,10 +234,13 @@ $("#zoomBtn").onclick = () => { st.zoom = st.zoom >= 3 ? 1 : st.zoom + 1; fit();
 $("#cutBtn").onclick = removeBg; $("#keepBtn").onclick = () => runFx("keep"); $("#svgBtn").onclick = vectorize; $("#nameBtn").onclick = nameLayers; $("#genBtn").onclick = generate; $("#ask").onsubmit = makePlan;
 $("#plan").onclick = (e) => { if (e.target.id === "runPlan") runPlan(); else if (e.target.id === "closePlan") { st.plan = null; renderPlan(); overlay(); } else if (e.target.dataset.run) runStep(+e.target.dataset.run); };
 const L = $("#layers");
+function isolate(i) { // 한 색만 보기: 겹쳐 쌓은 모양 대신 실제로 보이는 모양으로 잠깐 바꿔 보여 줌
+  $("#svgBox").classList.toggle("iso", i >= 0 && st.svg?.layers[i].visible); $$("#svgBox g").forEach((g) => { const k = +g.id.slice(6) - 1, l = st.svg.layers[k]; g.classList.toggle("hot", k === i); g.firstElementChild.setAttribute("d", k === i ? l.only : l.d); });
+}
 L.onclick = (e) => { const li = e.target.closest("li"); if (li && e.target.closest("[data-eye]")) { const l = st.svg.layers[li.dataset.i]; l.visible = !l.visible; renderOuts(); paint(); } };
 L.addEventListener("input", (e) => { const l = st.svg.layers[e.target.closest("li").dataset.i]; if (e.target.type === "color") { l.color = e.target.value; paint(); } else l.name = e.target.value; });
-L.addEventListener("pointerover", (e) => { const li = e.target.closest("li"); if (!li) return; const g = document.getElementById("layer-" + (+li.dataset.i + 1)); $("#svgBox").classList.toggle("iso", !!g); $$("#svgBox g").forEach((x) => x.classList.toggle("hot", x === g)); });
-L.addEventListener("pointerleave", () => $("#svgBox").classList.remove("iso"));
+L.addEventListener("pointerover", (e) => { const li = e.target.closest("li"); if (!li) return; isolate(+li.dataset.i); });
+L.addEventListener("pointerleave", () => isolate(-1));
 $("#pngBtn").onclick = () => pngCanvas().toBlob((b) => save(fname() + ".png", b), "image/png");
 $("#dlSvg").onclick = () => (st.svg ? save(fname() + "-layers.svg", new Blob([TRACE.toSvg(st.svg, { title: fname() })], { type: "image/svg+xml" })) : toast(t("needSvg")));
 $("#fileIn").onchange = (e) => { openFile(e.target.files[0]); e.target.value = ""; };
@@ -257,4 +260,4 @@ $("#langBtn").onclick = () => { st.lang = st.lang === "ko" ? "en" : "ko"; localS
 
 SAMPLES.list.forEach((s) => { const b = document.createElement("button"); b.dataset.s = s.id; const c = document.createElement("canvas"); c.width = 102; c.height = 72; c.getContext("2d").drawImage(s.draw(), 0, 0, 102, 76); b.append(c, document.createElement("span")); b.onclick = () => !st.busy && loadSample(s.id); $("#samples").append(b); });
 $("#rail button").classList.add("on"); loadSample(SAMPLES.list.some((s) => s.id === params.get("sample")) ? params.get("sample") : "lighthouse"); setTab(["edit", "cut", "svg"].includes(params.get("tab")) ? params.get("tab") : "edit");
-window.__lab = { st, runPlan, makePlan, setTool, setTab, removeBg, vectorize, effect, pngCanvas };
+window.__lab = { st, isolate, runPlan, makePlan, setTool, setTab, removeBg, vectorize, effect, pngCanvas };

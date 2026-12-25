@@ -64,8 +64,9 @@ const TRACE = (() => {
     const { L, info } = quantize(img, w, h, colors, detail), eps = detail === "high" ? 0.6 : detail === "low" ? 1.8 : 1.0, rank = new Map(info.map((v, i) => [v.i, i]));
     const layers = info.map((v, i) => {
       const bin = new Uint8Array(w * h); for (let p = 0; p < bin.length; p++) { const r = L[p] < 0 ? -1 : rank.get(L[p]); bin[p] = stacked ? (r >= i ? 1 : 0) : r === i ? 1 : 0; }
-      const ls = loops(bin, w, h).filter((l) => l.length > 10), d = ls.map((l) => pathOf(l, eps, w, h)).join("");
-      return { color: ENG.rgb2hex(...v.rgb), d, share: v.n, paths: ls.length, visible: true, name: "" };
+      const trace = (b) => loops(b, w, h).filter((l) => l.length > 10), str = (ls) => ls.map((l) => pathOf(l, eps, w, h)).join(""), ls = trace(bin), d = str(ls);
+      const only = stacked ? str(trace(bin.map((_, p) => (L[p] >= 0 && rank.get(L[p]) === i ? 1 : 0)))) : d; // 화면에서 그 색만 볼 때 쓰는 모양
+      return { color: ENG.rgb2hex(...v.rgb), d, only, share: v.n, paths: ls.length, visible: true, name: "" };
     });
     const tot = layers.reduce((a, l) => a + l.share, 0); layers.forEach((l) => { l.share /= tot; });
     return { w, h, stacked, layers };
